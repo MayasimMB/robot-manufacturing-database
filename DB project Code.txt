@@ -1,0 +1,215 @@
+-- creating tables
+CREATE TABLE Customer (
+    CustomerID NUMBER(7) NOT NULL,
+    FirstName VARCHAR2(20),
+    LastName VARCHAR2(20),
+    Email VARCHAR2(50) NOT NULL CHECK (Email LIKE '%@%.%'),
+    Phone VarChar(10)NOT NULL CHECK (Phone LIKE '05%'),
+    City VARCHAR2(10),
+    Street VARCHAR2(20),
+    HOUSE_NO Number(4),
+    DateOfBirth Date,
+    CONSTRAINT Customer_pk PRIMARY KEY (CustomerID));
+
+CREATE TABLE Employee (
+    EmployeeID NUMBER(7) NOT NULL,
+    FirstName VARCHAR2(20),
+    LastName VARCHAR2(20),
+    Email VARCHAR2(50) NOT NULL CHECK (Email LIKE '%@%.%'),
+    Phone VarChar(10)NOT NULL CHECK (Phone LIKE '05%'),
+    City VARCHAR2(10),
+    Street VARCHAR2(20),
+    HOUSE_NO Number(4),
+    DateOfBirth Date,
+    Employee_Position VARCHAR2(1)NOT NULL CHECK (Employee_Position IN ('M','S')),
+    -- M for Maneger / E for Staff 
+    Department VARCHAR2(1)NOT NULL CHECK (Department IN ('E','I','P')),
+    -- E for Engineering / I for Integrating /P for Programming  
+    CONSTRAINT Employee_pk PRIMARY KEY (EmployeeID));
+
+
+
+CREATE TABLE Orderr(
+    OrderID NUMBER(5) NOT NULL PRIMARY KEY,
+    CustomerID NUMBER(7),
+    TotalAmount NUMBER(10),
+    OrderState VARCHAR2(1)NOT NULL CHECK (OrderState IN ('W','U','F')),
+    -- W for Waiting / U for Under Processing / F for Finished
+    paymentMethod VARCHAR2(1)NOT NULL CHECK (paymentMethod IN ('C','M','V')),
+    -- C for Cash / M for Mada / V for Visa
+    OrderDate Date,
+    FOREIGN KEY (CustomerID) REFERENCES Customer(CustomerID) );
+
+CREATE TABLE Robot (
+    RobotID NUMBER(10) NOT NULL PRIMARY KEY,
+    OrderID NUMBER(5),
+    CustomerID NUMBER(7),
+    Weight Number(4),
+    Category VARCHAR2(1)NOT NULL CHECK (Category IN ('c','a','o')),
+    -- c for child / a for adult / o for old
+    Cost number(10)  NOT NULL ,
+    FOREIGN KEY (OrderID) REFERENCES Orderr(OrderID),
+    FOREIGN KEY (CustomerID) REFERENCES Customer(CustomerID) );
+
+CREATE TABLE RobotParts (
+    PartID NUMBER(10) ,
+    RobotID NUMBER(10) ,
+    Material VARCHAR2(1)NOT NULL CHECK (Material IN ('M','C','P')),
+    -- M for Metal / C for Carbon Fiber / Plastic for Large
+    Sizee VARCHAR2(1)NOT NULL CHECK (Sizee IN ('S','M','L')),
+    -- S for Small / M for Medium / L for Large
+    PartName VARCHAR2(10),
+    CONSTRAINT Part_pk PRIMARY KEY (PartID),
+    FOREIGN KEY (RobotID) REFERENCES Robot(RobotID) );
+
+CREATE TABLE Programmed (
+    RobotID NUMBER(10),
+    EmployeeID NUMBER(7),
+    CONSTRAINT Programmed_pk PRIMARY KEY (RobotID,EmployeeID),
+    FOREIGN KEY (RobotID) REFERENCES Robot(RobotID),
+    FOREIGN KEY (EmployeeID) REFERENCES Employee(EmployeeID) );
+
+CREATE TABLE integrated (
+    PartID NUMBER(10),
+    EmployeeID NUMBER(7),
+    CONSTRAINT Manufactured_pk PRIMARY KEY (PartID,EmployeeID),
+    FOREIGN KEY (PartID) REFERENCES RobotParts(PartID),
+    FOREIGN KEY (EmployeeID) REFERENCES Employee(EmployeeID) );
+
+---- inserting data 
+-- inserting data into Customer
+INSERT INTO Customer VALUES (1, 'Layal', 'Omar', 'Layal@Gmail.com', '0555555555', 'jeddah', 'king abdualaziz', 22 ,to_date('27-04-2003','dd-mm-yyyy'));
+INSERT INTO Customer VALUES (2, 'alhanouf', 'ayad', 'hanof@Gmail.com', '0555555559', 'abha', 'ali bin mohamad',495,to_date('24-01-2004','dd-mm-yyyy'));
+INSERT INTO Customer VALUES (3, 'Layan', 'hussam', 'Layanl@Gmail.com', '0555555557', 'tabuk', 'khaled bin ali',1234,to_date('25-06-2005','dd-mm-yyyy'));
+INSERT INTO Customer VALUES (4, 'maryam', 'jahaz', 'maryam@Gmail.com', '0555555556', 'riyadh', 'saad bin altamimi',1764,to_date('12-12-2003','dd-mm-yyyy'));
+INSERT INTO Customer VALUES (5, 'myasim', 'mohammed', 'myasim@Gmail.com', '0555555554', 'mekkah', 'king fahad',99,to_date('09-09-2003','dd-mm-yyyy'));
+select * from Customer;
+
+
+
+
+
+
+
+
+-- inserting data into Employee
+INSERT INTO Employee VALUES (1, 'Renad', 'Alghamdi', 'renad@Gmail.com', '0555555556' , 'medina', 'king sauod',234, to_date('22-05-1999','dd-mm-yyyy'),'M','P');
+INSERT INTO Employee VALUES (2, 'Shahad', 'Faisal', 'Shahad@Gmail.com', '0555555550' , 'Albaha', 'princ abdullah',8765, to_date('12-07-1989','dd-mm-yyyy'),'M','I');
+INSERT INTO Employee VALUES (3, 'Sadeen', 'Alamodi', 'Sadeen@Gmail.com', '0555555551' , 'jazzan', 'abdullah alrushid',2411, to_date('22-05-1983','dd-mm-yyyy'),'M','E');
+INSERT INTO Employee VALUES (4, 'Dana', 'Sami', 'Dana@Gmail.com', '0555555552' , 'yunbu', 'omar daghustani',34, to_date('22-05-1998','dd-mm-yyyy'),'S','P');
+INSERT INTO Employee VALUES (5, 'Dema', 'Wael', 'Dema@Gmail.com', '0555555553' , 'Aldammam', 'princ abdulmajeed',24, to_date('2-05-2000','dd-mm-yyyy'),'S','I');
+INSERT INTO Employee VALUES (6, 'Lamar', 'Ali', 'Lamar@Gmail.com', '0555555553' , 'Aldammam', 'princ abdulmajeed',87, to_date('2-05-2000','dd-mm-yyyy'),'S','E');
+SELECT * FROM Employee;
+
+-- inserting data into Orderr
+INSERT INTO Orderr VALUES (1, 1, 6000, 'W' ,'C', to_date('10-05-2024','dd-mm-yyyy') );
+INSERT INTO Orderr VALUES (2, 2, 4000, 'F' ,'V', to_date('20-07-2023','dd-mm-yyyy') );
+INSERT INTO Orderr VALUES (3, 3, 4000, 'U' ,'V', to_date('28-01-2024','dd-mm-yyyy') );
+INSERT INTO Orderr VALUES (4, 4, 1000, 'F' ,'M', to_date('04-07-2022','dd-mm-yyyy') );
+INSERT INTO Orderr VALUES (5, 5, 1000, 'W' ,'C', to_date('11-05-2024','dd-mm-yyyy') );
+SELECT * FROM Orderr; 
+
+-- inserting data into Robot
+INSERT INTO Robot VALUES (1, 1, 1, 100 , 'c', 20000 );
+INSERT INTO Robot VALUES (2, 2, 2, 100 , 'c', 20000 );
+INSERT INTO Robot VALUES (3, 1, 1, 120 , 'o', 40000 );
+INSERT INTO Robot VALUES (4, 3, 3, 120 , 'o', 40000 );
+INSERT INTO Robot VALUES (5, 4, 4, 200 , 'a', 10000 );
+INSERT INTO Robot VALUES (6, 5, 5, 200 , 'a', 10000 );
+SELECT * FROM Robot;
+
+
+
+
+-- inserting data into RobotParts
+INSERT INTO RobotParts VALUES (1, 1, 'P', 'S', 'Arm' );
+INSERT INTO RobotParts VALUES (2, 1, 'P', 'S', 'Leg' );
+INSERT INTO RobotParts VALUES (3, 2, 'C', 'S', 'Arm' );
+INSERT INTO RobotParts VALUES (4, 2, 'C', 'S', 'Leg' );
+INSERT INTO RobotParts VALUES (5, 3, 'M', 'L', 'Arm' );
+INSERT INTO RobotParts VALUES (6, 3, 'M', 'L', 'Leg' );
+INSERT INTO RobotParts VALUES (7, 4, 'P', 'L', 'Arm' );
+INSERT INTO RobotParts VALUES (8, 4, 'P', 'L', 'Leg' );
+INSERT INTO RobotParts VALUES (9, 5, 'C', 'M', 'Arm' );
+INSERT INTO RobotParts VALUES (10, 5, 'C', 'M', 'Leg' );
+INSERT INTO RobotParts VALUES (11, 6, 'P', 'M', 'Arm' );
+INSERT INTO RobotParts VALUES (12, 6, 'P', 'M', 'Leg' );
+SELECT * FROM RobotParts;   
+
+-- inserting data into Programmed
+INSERT INTO Programmed VALUES (1, 1);
+INSERT INTO Programmed VALUES (2, 4);
+INSERT INTO Programmed VALUES (3, 1);
+INSERT INTO Programmed VALUES (4, 4);
+INSERT INTO Programmed VALUES (5, 1);
+INSERT INTO Programmed VALUES (6, 4);
+SELECT * FROM Programmed; 
+
+-- inserting data into integrated
+INSERT INTO integrated VALUES (1, 2);
+INSERT INTO integrated VALUES (2, 2);
+INSERT INTO integrated VALUES (3, 5);
+INSERT INTO integrated VALUES (4, 5);
+INSERT INTO integrated VALUES (5, 2);
+INSERT INTO integrated VALUES (6, 2);
+INSERT INTO integrated VALUES (7, 5);
+INSERT INTO integrated VALUES (8, 5);
+INSERT INTO integrated VALUES (9, 2);
+INSERT INTO integrated VALUES (10, 2);
+INSERT INTO integrated VALUES (11, 5);
+INSERT INTO integrated VALUES (12, 5);
+SELECT * FROM integrated; 
+
+
+
+
+-- queries 
+--sum for order price
+Select Sum(Cost) AS Total_Outcome From Robot;
+
+Select Count(CustomerID) AS Num_Customer From Customer;
+
+--order by 
+Select Material , PartName From RobotParts Order By Material DESC ;
+
+--where
+Select OrderId , TotalAmount From Orderr Where paymentMethod ='V';
+
+--group by
+Select Count(RobotID) ,Category From Robot Group By Category;
+
+-- join
+Select Robot.RobotID , RobotParts.RobotID , RobotParts.PartID ,Robot.Category , RobotParts.Material From Robot , RobotParts Where Robot.RobotID = RobotParts.RobotID Order By RobotParts.RobotID;
+
+--sub
+Select OrderState , paymentMethod ,TotalAmount From Orderr Where TotalAmount > (Select AVG(TotalAmount) From Orderr);
+
+
+-- Procedures
+CREATE OR REPLACE PROCEDURE EmployeePosition(ID IN Employee.EmployeeID%TYPE) AS 
+ fName Employee.FirstName%TYPE;
+ LName Employee.LastName%TYPE;
+EmployeePosition Employee.Employee_Position%TYPE;
+BEGIN 
+ SELECT FirstName , LastName, Employee_Position
+ INTO fName, LName ,EmployeePosition
+ FROM Employee WHERE EmployeeID= ID;
+
+ if (EmployeePosition= 'M') Then 
+     dbms_output.put_line(fName || ' ' || LName || ' is a Manager ');
+ ELSE 
+     dbms_output.put_line(fName || ' ' || LName || ' is a Staff');
+ End if;
+END;
+
+call EmployeePosition(1);
+
+CREATE OR REPLACE PROCEDURE UpdateOrderState(ID IN Orderr.OrderID%Type , Status IN Orderr.OrderState%Type) AS
+BEGIN 
+UPDATE Orderr SET OrderState = Status Where ID = OrderID;
+COMMIT;
+dbms_output.put_line('  order status for customer number  ' || ID || ' has been updated.');
+END;
+
+
+call UpdateOrderState(1,'F');
